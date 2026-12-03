@@ -300,14 +300,6 @@ func TestAddRuntime(t *testing.T) {
 			[plugins."io.containerd.cri.v1.runtime"]
 				[plugins."io.containerd.cri.v1.runtime".containerd]
 				[plugins."io.containerd.cri.v1.runtime".containerd.runtimes]
-					[plugins."io.containerd.cri.v1.runtime".containerd.runtimes.runc]
-					privileged_without_host_devices = true
-					runtime_engine = "engine"
-					runtime_root = "root"
-					runtime_type = "type"
-					[plugins."io.containerd.cri.v1.runtime".containerd.runtimes.runc.options]
-						BinaryName = "/usr/bin/runc"
-						SystemdCgroup = true
 					[plugins."io.containerd.cri.v1.runtime".containerd.runtimes.test]
 					privileged_without_host_devices = true
 					runtime_engine = "engine"

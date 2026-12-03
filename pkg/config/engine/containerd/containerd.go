@@ -138,7 +138,7 @@ func New(opts ...Option) (engine.Interface, error) {
 			// is the entire plugins."io.containerd.grpc.v1.cri" section of the source
 			// config. This is needed due to how containerd merges configuration from
 			// multiple files. In particular, plugins are overridden by key and the
-			// content is not merged. This issue is fixed starting in containerd 2.1
+			// content is not merged. containerd 2.x merges imports, so version 3 configs skip this copy.
 			// Reference: https://github.com/containerd/containerd/issues/5837
 			Destination: &Config{
 				Tree:          getBaseDropInConfigTree(sourceConfig),
@@ -217,6 +217,10 @@ func chrootIfRequired(hostRoot string, commandLine ...string) []string {
 // to not override settings applied in the base config.
 func getBaseDropInConfigTree(sourceConfig *Config) *toml.Tree {
 	baseDropInConfigTree := toml.NewEmpty()
+	// containerd 2.x merges imported v3 configs, so copying the CRI plugin here would hide later changes to the top-level config.
+	if sourceConfig.Version >= 3 {
+		return baseDropInConfigTree
+	}
 	criPlugin := sourceConfig.GetSubtreeByPath([]string{"plugins", sourceConfig.CRIRuntimePluginName})
 	if criPlugin != nil {
 		baseDropInConfigTree.SetPath([]string{"plugins", sourceConfig.CRIRuntimePluginName}, criPlugin)
